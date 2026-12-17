@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlitzQuiz Engine</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .game-container {
+      background-color: #1e293b;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #38bdf8;
+    }
+    .question {
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    button {
+      background-color: #334155;
+      color: white;
+      border: 2px solid #475569;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+    button:hover {
+      background-color: #3b82f6;
+      border-color: #60a5fa;
+      transform: scale(1.02);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="game-container">
+  <!-- Top Stats Bar -->
+  <div class="hud">
+    <span id="score-display">Points: 0</span>
+    <span id="streak-display">Streak: 1x</span>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quiz-screen">
+    <div class="question" id="question-text">Loading question...</div>
+    <div class="options-grid" id="options-container"></div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="end-screen" class="hidden">
+    <h2>Game Over!</h2>
+    <p id="final-score"></p>
+    <button onclick="startGame()">Play Again</button>
+  </div>
+</div>
+
+<script>
+  // Add or edit your own questions right here!
+  const questions = [
+    {
+      q: "Which language runs natively in a web browser?",
+      options: ["Python", "JavaScript", "C++", "Java"],
+      answer: 1 // Index of the correct option (0 = first, 1 = second, etc.)
+    },
+    {
+      q: "What does HTML stand for?",
+      options: ["HyperText Markup Language", "HighTech Machine Logic", "Hyperlink Text Mode", "Home Tool Markup"],
+      answer: 0
+    },
+    {
+      q: "In gaming, what does 'FPS' stand for?",
+      options: ["Fast Player System", "Frames Per Second", "File Path Server", "Final Point Score"],
+      answer: 1
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let streak = 1;
+
+  function startGame() {
+    currentQuestion = 0;
+    score = 0;
+    streak = 1;
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    document.getElementById('end-screen').classList.add('hidden');
+    updateHUD();
+    loadQuestion();
+  }
+
+  function updateHUD() {
+    document.getElementById('score-display').innerText = `Points: ${score}`;
+    document.getElementById('streak-display').innerText = `Streak: ${streak}x`;
+  }
+
+  function loadQuestion() {
+    const qData = questions[currentQuestion];
+    document.getElementById('question-text').innerText = qData.q;
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+
+    qData.options.forEach((opt, index) => {
+      const btn = document.createElement('button');
+      btn.innerText = opt;
+      btn.onclick = () => checkAnswer(index);
+      container.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selectedIndex) {
+    const correctIndex = questions[currentQuestion].answer;
+
+    if (selectedIndex === correctIndex) {
+      score += 100 * streak; // Streak multiplies your points!
+      streak++;
+    } else {
+      streak = 1; // Reset multiplier on a wrong answer
+    }
+
+    updateHUD();
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+      loadQuestion();
+    } else {
+      endGame();
+    }
+  }
+
+  function endGame() {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('end-screen').classList.remove('hidden');
+    document.getElementById('final-score').innerText = `Final Score: ${score} Points`;
+  }
+
+  // Launch the game on load
+  startGame();
+</script>
+
+</body>
+</html>
